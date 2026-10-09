@@ -28,6 +28,7 @@ button{cursor:pointer;border:0;background:none}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
 .big{font-size:clamp(56px,9vw,110px);font-size:clamp(56px,26cqw,168px);font-weight:700;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums;margin:10px 0 14px;color:var(--text)}
 .big.run{color:var(--accent)}
+.big.wait{color:var(--muted);font-size:clamp(44px,20cqw,96px)}
 .big.click{cursor:pointer;border-radius:16px;transition:opacity .15s}
 .big.click:hover{opacity:.8}
 .bigedit{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px 0 14px}
@@ -148,6 +149,25 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mb{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 .hint{text-align:center;font-size:12px;color:var(--muted);margin-top:14px}
+.expbtn{position:absolute;top:14px;right:14px;z-index:2}
+.fsoverlay{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:28px 20px 56px}
+.fsoverlay .expbtn{position:fixed;top:18px;right:18px}
+.fstitle{font-size:clamp(22px,4vw,40px);font-weight:700;text-align:center;letter-spacing:-.01em;margin:40px 0 6px;max-width:90%;overflow-wrap:break-word}
+.fsnow{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.fsbig{font-size:clamp(100px,22vw,300px);font-weight:700;letter-spacing:-.04em;line-height:1;margin:8px 0 22px;font-variant-numeric:tabular-nums;color:var(--text)}
+.fsbig.run{color:var(--accent)}
+.fsbig.wait{color:var(--muted)}
+.fsbar{height:10px;border-radius:99px;background:var(--inset);overflow:hidden;max-width:640px;width:92%;margin-bottom:26px}
+.fsbar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s linear}
+.fslisthdr{width:100%;max-width:680px;text-align:left;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:30px 0 10px 4px}
+.fslist{width:100%;max-width:680px;display:grid;gap:8px}
+.fsitem{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.fsitem.cur{outline:2px solid var(--accent);outline-offset:-1px}
+.fsitem .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--c,var(--line));display:grid;place-items:center;flex:none;color:#fff;cursor:pointer}
+.fsitem.done .chk{background:var(--c,var(--accent))}
+.fsititle{flex:1;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsitem.done .fsititle{text-decoration:line-through;color:var(--muted)}
+.fstime{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -161,11 +181,13 @@ const KEY='flowlist.v1';
 const GREEN='#22c55e';
 const NEUTRAL='#94a3b8';
 const COLORS=['#6366f1','#22c55e','#f59e0b','#ef4444','#06b6d4','#ec4899','#a855f7','#f97316','#0ea5e9'];
-const P={play:'M6 4l14 8-14 8z',pause:'M7 4h3v16H7zM14 4h3v16h-3z',skip:'M5 4l10 8-10 8zM18 4v16',pencil:'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',reset:'M3 12a9 9 0 109-9 9 9 0 00-6.7 3L3 8M3 3v5h5',check:'M5 12l5 5 10-10',vol:'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a9 9 0 010 14',mute:'M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',plus:'M12 5v14M5 12h14',clock:'M12 22a10 10 0 100-20 10 10 0 000 20zM12 7v5l3.5 2',link:'M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1',ext:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5',copy:'M9 9h11v11H9zM5 15V5a1 1 0 011-1h10',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',moon:'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',palette:'M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.8 0-1-.8-1.4-.8-2.2 0-.9.7-1.5 1.6-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5z'};
+const P={play:'M6 4l14 8-14 8z',pause:'M7 4h3v16H7zM14 4h3v16h-3z',skip:'M5 4l10 8-10 8zM18 4v16',pencil:'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',reset:'M3 12a9 9 0 109-9 9 9 0 00-6.7 3L3 8M3 3v5h5',check:'M5 12l5 5 10-10',vol:'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a9 9 0 010 14',mute:'M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',plus:'M12 5v14M5 12h14',clock:'M12 22a10 10 0 100-20 10 10 0 000 20zM12 7v5l3.5 2',link:'M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1',ext:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5',copy:'M9 9h11v11H9zM5 15V5a1 1 0 011-1h10',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',moon:'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',palette:'M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.8 0-1-.8-1.4-.8-2.2 0-.9.7-1.5 1.6-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5z',repeat:'M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3',expand:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',collapse:'M9 3H3v6M15 21h6v-6M3 3l7 7M21 21l-7-7'};
 const Ic=({n,s=18,fill})=>h('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:fill?'currentColor':'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:P[n]}));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>{s=Math.ceil(s);const hh=Math.floor(s/3600),m=Math.floor(s%3600/60);return (hh?hh+':':'')+pad(m)+':'+pad(s%60)};
 const fmtClock=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const nextOccurrence=(hh,mm)=>{const d=new Date();d.setHours(hh,mm,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime()};
+const wrapDiff=(fh,fm,th,tm)=>{let diff=(th*60+tm)-(fh*60+fm);if(diff<=0)diff+=24*60;return diff};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items))return s}catch(e){}return null}
 
@@ -209,12 +231,32 @@ function Modal({onClose,children}){
   return h('div',{className:'ov',onMouseDown:e=>e.target===e.currentTarget&&onClose()},h('div',{className:'card modal',role:'dialog','aria-modal':true},children));
 }
 function EditModal({item,onSave,onClose}){
-  const [t,setT]=useState(item.title),[m,setM]=useState(Math.floor(item.dur/60)),[s,setS]=useState(item.dur%60);
-  const save=e=>{e.preventDefault();const d=Math.max(1,(+m||0)*60+(+s||0));onSave({title:t.trim()||item.title,dur:d,rem:d,done:false,startedAt:null,finishedAt:null})};
+  const isSched=!!item.scheduled;
+  const toHM=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+  const [t,setT]=useState(item.title);
+  const [from,setFrom]=useState(isSched&&item.startAt?toHM(item.startAt):'');
+  const [to,setTo]=useState(isSched&&item.endAt?toHM(item.endAt):'');
+  const [m,setM]=useState(Math.floor(item.dur/60)),[s,setS]=useState(item.dur%60);
+  const save=e=>{
+    e.preventDefault();
+    if(isSched){
+      if(!from||!to)return;
+      const [fh,fm]=from.split(':').map(Number),[th,tm]=to.split(':').map(Number);
+      const start=nextOccurrence(fh,fm),d=Math.max(60,wrapDiff(fh,fm,th,tm)*60);
+      onSave({title:t.trim()||item.title,dur:d,rem:d,startAt:start,endAt:start+d*1000,scheduled:true,done:false,startedAt:null,finishedAt:null});
+    }else{
+      const d=Math.max(1,(+m||0)*60+(+s||0));
+      onSave({title:t.trim()||item.title,dur:d,rem:d,done:false,startedAt:null,finishedAt:null});
+    }
+  };
   return h(Modal,{onClose},h('form',{onSubmit:save},h('h3',null,'Edit task'),
     h('label',null,'Name',h('input',{value:t,onChange:e=>setT(e.target.value),autoFocus:true,maxLength:80})),
-    h('div',{className:'two'},h('label',null,'Minutes',h('input',{type:'number',min:0,value:m,onChange:e=>setM(e.target.value)})),h('label',null,'Seconds',h('input',{type:'number',min:0,max:59,value:s,onChange:e=>setS(e.target.value)}))),
-    h('p',null,'Saving restarts this task\u2019s timer.'),
+    isSched
+      ? h('div',{className:'rng',style:{margin:'0 0 14px'}},
+          h('label',null,'From',h('input',{type:'time',value:from,onChange:e=>setFrom(e.target.value),required:true})),
+          h('label',null,'To',h('input',{type:'time',value:to,onChange:e=>setTo(e.target.value),required:true})))
+      : h('div',{className:'two'},h('label',null,'Minutes',h('input',{type:'number',min:0,value:m,onChange:e=>setM(e.target.value)})),h('label',null,'Seconds',h('input',{type:'number',min:0,max:59,value:s,onChange:e=>setS(e.target.value)}))),
+    h('p',null,isSched?'Saving resets this task to wait for its scheduled start time.':'Saving restarts this task\u2019s timer.'),
     h('div',{className:'mb'},h('button',{type:'button',className:'btn',onClick:onClose},'Cancel'),h('button',{className:'btn pri',style:{padding:'11px 20px'}},'Save changes'))));
 }
 
@@ -227,7 +269,7 @@ function LinkModal({item,onSave,onClose}){
     h('p',null,'Clicking the link on the task opens it in a new tab.'),
     h('div',{className:'mb'},item.url&&h('button',{type:'button',className:'btn',onClick:()=>onSave('')},'Remove link'),h('button',{type:'button',className:'btn',onClick:onClose},'Cancel'),h('button',{className:'btn pri',style:{padding:'11px 20px'}},'Save'))));
 }
-function SoundPanel({muted,setMuted,volume,setVolume,sound,setSound,speechOn,setSpeechOn}){
+function SoundPanel({muted,setMuted,volume,setVolume,sound,setSound,speechOn,setSpeechOn,repeatCount,setRepeatCount}){
   const pct=Math.round(volume*100),off=muted||volume===0;
   return h('div',{className:'card pop',role:'dialog','aria-label':'Sound settings'},
     h('div',{className:'ph'},h('strong',null,'Sound'),h('button',{className:'btn sm',onClick:()=>setMuted(!muted)},muted?'Unmute':'Mute')),
@@ -240,6 +282,11 @@ function SoundPanel({muted,setMuted,volume,setVolume,sound,setSound,speechOn,set
     h('div',{role:'radiogroup','aria-label':'Timer-end sound'},SOUNDS.map(x=>h('button',{key:x.id,className:'snd'+(x.id===sound?' on':''),role:'radio','aria-checked':x.id===sound,
       onClick:()=>{setSound(x.id);setMuted(false);playSound(x.id,volume||.7)}},
       h('span',{className:'rd'}),h('span',{className:'sn'},x.name,h('small',null,x.desc)),h(Ic,{n:'play',s:12,fill:true})))),
+    h('div',{className:'pl'},'Before moving to the next task'),
+    h('div',{className:'vol'},h(Ic,{n:'repeat',s:17}),
+      h('input',{type:'range',min:1,max:5,step:1,value:repeatCount,'aria-label':'Times to play the end sound',
+        onChange:e=>setRepeatCount(+e.target.value)}),
+      h('span',{className:'pv'},repeatCount+'\u00d7')),
     h('div',{className:'pl'},'Voice'),
     h('div',{className:'vrow'},
       h('div',null,h('strong',{style:{fontSize:'14px'}},'Read task names aloud'),h('p',null,'Speaks each task\u2019s name when it starts.')),
@@ -290,6 +337,38 @@ function Item({it,active,running,first,last,dnd,sched,onPatch,onDelete,onEdit,on
       COLORS.map(c=>h('button',{key:c,style:{'--c':c},className:c===it.color?'on':'','aria-label':'Color '+c,onClick:()=>{onPatch({color:c});setPal(false)}}))));
 }
 
+function FullscreenTimer({active,waiting,finishing,running,timeEdit,em,es,setEm,setEs,pct,toggle,skip,openTimeEdit,saveTimeEdit,setTimeEdit,onClose,startNow,items,schedule,aid,toggleDone}){
+  useEffect(()=>{const k=e=>{if(e.key==='Escape')onClose()};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[]);
+  const list=items;
+  return h('div',{className:'fsoverlay',role:'dialog','aria-modal':true,'aria-label':'Full screen timer'},
+    h('button',{className:'icon expbtn',onClick:onClose,title:'Exit full screen','aria-label':'Exit full screen'},h(Ic,{n:'collapse',s:20})),
+    h('div',{className:'fsnow'},finishing?'Finishing up\u2026':waiting?'Starts at '+fmtClock(active.startAt):active?[h('span',{className:'dot',key:'d'})]:null,!active&&!finishing&&!waiting?'No active task':null),
+    active&&h('div',{className:'fstitle'},active.title),
+    timeEdit
+      ? h('form',{className:'bigedit',onSubmit:saveTimeEdit},
+          h('input',{type:'number',min:0,max:999,value:em,autoFocus:true,onFocus:e=>e.target.select(),onChange:e=>setEm(e.target.value),'aria-label':'Minutes'}),
+          h('span',null,':'),
+          h('input',{type:'number',min:0,max:59,value:es,onFocus:e=>e.target.select(),onChange:e=>setEs(e.target.value),'aria-label':'Seconds'}))
+      : h('div',{className:'fsbig'+(running?' run':'')+(waiting?' wait':'')},
+          waiting?fmt(Math.max(0,(active.startAt-Date.now())/1000)):(active?fmt(active.rem):'00:00')),
+    h('div',{className:'fsbar'},h('i',{style:{width:pct+'%'}})),
+    h('div',{className:'ctl'},timeEdit?[
+      h('button',{key:'sv',className:'btn pri',onClick:saveTimeEdit},h(Ic,{n:'check',s:16}),'Set time'),
+      h('button',{key:'cn',className:'btn',onClick:()=>setTimeEdit(false)},'Cancel')
+    ]:waiting?[
+      h('button',{key:'now',className:'btn pri',onClick:startNow},h(Ic,{n:'play',fill:true}),'Start now'),
+      h('button',{key:'sk',className:'btn',onClick:skip},h(Ic,{n:'skip',s:16,fill:true}),'Skip')
+    ]:[
+      h('button',{key:'pl',className:'btn pri',disabled:!active,onClick:toggle},h(Ic,{n:running?'pause':'play',fill:true}),running?'Pause':(active&&active.rem<active.dur?'Resume':'Start')),
+      h('button',{key:'sk',className:'btn',disabled:!active,onClick:skip},h(Ic,{n:'skip',s:16,fill:true}),'Skip')
+    ]),
+    list.length>0&&h('div',{className:'fslisthdr'},'Tasks'),
+    list.length>0&&h('div',{className:'fslist'},list.map(it=>h('div',{key:it.id,className:'fsitem'+(it.id===aid?' cur':'')+(it.done?' done':''),style:{'--c':it.color||'var(--line)'}},
+      h('button',{className:'chk',onClick:()=>toggleDone(it),'aria-label':it.done?'Mark as not done':'Mark as done'},it.done&&h(Ic,{n:'check',s:14})),
+      h('div',{className:'fsititle'},it.title),
+      schedule[it.id]&&h('div',{className:'fstime'},schedule[it.id].start+' \u2013 '+schedule[it.id].end)))));
+}
+
 function App(){
   const init=useRef(load()).current;
   const [items,setItems]=useState(init?init.items:[]);
@@ -297,6 +376,15 @@ function App(){
   const [volume,setVolume]=useState(init&&typeof init.volume==='number'?init.volume:.7);
   const [sound,setSound]=useState(init&&init.sound?init.sound:'chime');
   const [speechOn,setSpeechOn]=useState(init&&typeof init.speechOn==='boolean'?init.speechOn:true);
+  const [repeatCount,setRepeatCount]=useState(init&&typeof init.repeatCount==='number'?init.repeatCount:1);
+  const [maxed,setMaxed]=useState(false);
+  const [finishing,setFinishing]=useState(null);
+  const finishingRef=useRef(null),finishTimeoutRef=useRef(null);
+  const mutedRef=useRef(muted),volumeRef=useRef(volume),soundRef=useRef(sound),repeatRef=useRef(repeatCount);
+  useEffect(()=>{mutedRef.current=muted},[muted]);
+  useEffect(()=>{volumeRef.current=volume},[volume]);
+  useEffect(()=>{soundRef.current=sound},[sound]);
+  useEffect(()=>{repeatRef.current=repeatCount},[repeatCount]);
   const [timeEdit,setTimeEdit]=useState(false);
   const [em,setEm]=useState(0),[es,setEs]=useState(0);
   const [soundOpen,setSoundOpen]=useState(false);
@@ -307,6 +395,7 @@ function App(){
   const [rangeFrom,setRangeFrom]=useState(''),[rangeTo,setRangeTo]=useState('');
   const [,setTick]=useState(0);
   useEffect(()=>{const t=setInterval(()=>setTick(x=>x+1),30000);return()=>clearInterval(t)},[]);
+  const [,setWaitTick]=useState(0);
   const [notes,setNotes]=useState(init&&Array.isArray(init.notes)?init.notes:[]);
   const [noteText,setNoteText]=useState('');
   const [modal,setModal]=useState(null);
@@ -316,7 +405,7 @@ function App(){
   const aid=active&&active.id, expired=!!active&&active.rem<=0;
   const accent=(active&&active.color)?active.color:GREEN;
 
-  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({items,muted,volume,sound,notes,speechOn}))}catch(e){}},[items,muted,volume,sound,notes,speechOn]);
+  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({items,muted,volume,sound,notes,speechOn,repeatCount}))}catch(e){}},[items,muted,volume,sound,notes,speechOn,repeatCount]);
   useEffect(()=>{if(!soundOpen)return;const d=e=>{if(popRef.current&&!popRef.current.contains(e.target))setSoundOpen(false)},k=e=>{if(e.key==='Escape')setSoundOpen(false)};document.addEventListener('mousedown',d);document.addEventListener('keydown',k);return()=>{document.removeEventListener('mousedown',d);document.removeEventListener('keydown',k)}},[soundOpen]);
 
   useEffect(()=>{
@@ -332,18 +421,56 @@ function App(){
   },[]);
 
   useEffect(()=>{
-    if(running&&active&&!active.startedAt){const id=active.id;setItems(p=>p.map(i=>i.id===id?{...i,startedAt:Date.now()}:i))}
+    if(!active||!active.scheduled||active.startedAt)return;
+    if(Date.now()>=active.startAt){
+      const id=active.id;setItems(p=>p.map(i=>i.id===id?{...i,startedAt:Date.now()}:i));setRunning(true);return;
+    }
+    const id=active.id;
+    const t=setInterval(()=>{
+      if(Date.now()>=active.startAt){setItems(p=>p.map(i=>i.id===id?{...i,startedAt:Date.now()}:i));setRunning(true)}
+      else setWaitTick(x=>x+1);
+    },250);
+    return()=>clearInterval(t);
+  },[aid,active&&active.scheduled,active&&active.startedAt]);
+
+  useEffect(()=>{
+    if(running&&active&&!active.scheduled&&!active.startedAt){const id=active.id;setItems(p=>p.map(i=>i.id===id?{...i,startedAt:Date.now()}:i))}
   },[aid,running]);
+
+  const GAP=2000;
+  const cancelFinish=()=>{if(finishTimeoutRef.current)clearTimeout(finishTimeoutRef.current);finishingRef.current=null;setFinishing(null)};
+  const startFinish=id=>{
+    finishingRef.current=id;setFinishing(id);
+    let count=0;
+    const step=()=>{
+      if(finishingRef.current!==id)return;
+      if(!mutedRef.current)playSound(soundRef.current,volumeRef.current);
+      count++;
+      if(count<Math.max(1,repeatRef.current)){
+        finishTimeoutRef.current=setTimeout(step,GAP);
+      }else{
+        finishTimeoutRef.current=setTimeout(()=>{
+          if(finishingRef.current!==id)return;
+          finishingRef.current=null;setFinishing(null);
+          setItems(p=>{
+            const next=p.map(i=>i.id===id?{...i,done:true,rem:0,finishedAt:Date.now()}:i);
+            if(!next.some(i=>!i.done))setRunning(false);
+            return next;
+          });
+        },GAP);
+      }
+    };
+    step();
+  };
 
   useEffect(()=>{
     if(!expired||!running)return;
+    if(finishingRef.current===aid)return;
     const finishedTitle=active&&active.title;
-    if(!muted)playSound(sound,volume);
     if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){
       try{new Notification('Timer finished',{body:finishedTitle?('"'+finishedTitle+'" is done.'):'A task is done.',silent:true})}catch(e){}
     }
-    setItems(p=>p.map(i=>i.id===aid?{...i,done:true,rem:0,finishedAt:Date.now()}:i));
-    if(!items.some(i=>!i.done&&i.id!==aid))setRunning(false);
+    startFinish(aid);
   },[expired,running]);
 
   useEffect(()=>{
@@ -354,34 +481,37 @@ function App(){
 
   useEffect(()=>{document.title=running&&active?fmt(active.rem)+' \u00b7 '+active.title:'FlowList'},[running,active&&Math.ceil(active.rem),aid]);
 
-  const toggle=()=>{unlock();if('Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}if(active)setRunning(r=>!r)};
-  const openTimeEdit=()=>{if(!active)return;setRunning(false);const r=Math.ceil(active.rem);setEm(Math.floor(r/60));setEs(r%60);setTimeEdit(true)};
+  const toggle=()=>{unlock();if('Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}if(finishingRef.current)cancelFinish();if(active)setRunning(r=>!r)};
+  const openTimeEdit=()=>{if(!active||waiting)return;setRunning(false);const r=Math.ceil(active.rem);setEm(Math.floor(r/60));setEs(r%60);setTimeEdit(true)};
   const saveTimeEdit=e=>{if(e)e.preventDefault();const d=Math.max(1,(+em||0)*60+(+es||0));patch(aid,{dur:d,rem:d,done:false,startedAt:null,finishedAt:null});setTimeEdit(false)};
   useEffect(()=>{if(!timeEdit)return;const k=e=>{if(e.key==='Escape')setTimeEdit(false)};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[timeEdit]);
+  useEffect(()=>{if(!maxed)return;const k=e=>{if(e.key==='Escape')setMaxed(false)};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[maxed]);
   useEffect(()=>{const k=e=>{if(e.code==='Space'&&!/INPUT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)&&!modal&&!timeEdit){e.preventDefault();toggle()}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)});
 
   const [dragId,setDragId]=useState(null),[overId,setOverId]=useState(null);
   const apply=n=>{const na=n.find(i=>!i.done);if(running&&(na?na.id:null)!==aid)setRunning(false);setItems(n)};
   const moveTo=(id,tid)=>{if(!id||id===tid)return;const from=items.findIndex(i=>i.id===id),to=items.findIndex(i=>i.id===tid);if(from<0||to<0)return;const dn=items[to].done;const n=items.slice();let [m]=n.splice(from,1);if(m.done!==dn)m={...m,done:dn,rem:dn?0:m.dur};n.splice(to,0,m);apply(n)};
   const step=(id,d)=>{const cur=items.find(x=>x.id===id);if(!cur)return;const grp=items.filter(x=>x.done===cur.done);const o=grp[grp.indexOf(cur)+d];if(!o)return;const i=items.indexOf(cur),j=items.indexOf(o);const n=items.slice();[n[i],n[j]]=[n[j],n[i]];apply(n)};
-  const clone=id=>{const i=items.findIndex(x=>x.id===id);if(i<0)return;const o=items[i];const n=items.slice();n.splice(i+1,0,{...o,id:uid(),title:o.title+' (copy)',rem:o.dur,done:false,startedAt:null,finishedAt:null});apply(n)};
+  const clone=id=>{const i=items.findIndex(x=>x.id===id);if(i<0)return;const o=items[i];const n=items.slice();
+    let extra={};
+    if(o.scheduled&&o.startAt!=null){const d=new Date(o.startAt);const start=nextOccurrence(d.getHours(),d.getMinutes());extra={startAt:start,endAt:start+o.dur*1000}}
+    n.splice(i+1,0,{...o,...extra,id:uid(),title:o.title+' (copy)',rem:o.dur,done:false,startedAt:null,finishedAt:null});apply(n)};
   const sortBy=k=>{if(!k)return;const n=items.slice();const cmp={short:(a,b)=>a.dur-b.dur,long:(a,b)=>b.dur-a.dur,az:(a,b)=>a.title.localeCompare(b.title),za:(a,b)=>b.title.localeCompare(a.title),done:(a,b)=>(a.done?1:0)-(b.done?1:0)}[k];n.sort(cmp);apply(n)};
   const dnd={dragId,overId,start:id=>setDragId(id),over:id=>setOverId(id),end:()=>{setDragId(null);setOverId(null)},drop:id=>{moveTo(dragId,id);setDragId(null);setOverId(null)}};
   const patch=(id,p)=>setItems(a=>a.map(i=>i.id===id?{...i,...p}:i));
   const add=e=>{e.preventDefault();const t=title.trim();if(!t)return;
-    let d;
     if(addMode==='range'){
       if(!rangeFrom||!rangeTo)return;
       const [fh,fm]=rangeFrom.split(':').map(Number),[th,tm]=rangeTo.split(':').map(Number);
-      let diff=(th*60+tm)-(fh*60+fm);if(diff<=0)diff+=24*60;
-      d=Math.max(60,diff*60);
+      const start=nextOccurrence(fh,fm),d=Math.max(60,wrapDiff(fh,fm,th,tm)*60);
+      setItems(a=>[...a,{id:uid(),title:t,dur:d,rem:d,color:null,done:false,startedAt:null,finishedAt:null,scheduled:true,startAt:start,endAt:start+d*1000}]);
     }else{
-      d=Math.max(1,Math.round((+mins||1)*60));
+      const d=Math.max(1,Math.round((+mins||1)*60));
+      setItems(a=>[...a,{id:uid(),title:t,dur:d,rem:d,color:null,done:false,startedAt:null,finishedAt:null,scheduled:false,startAt:null,endAt:null}]);
     }
-    setItems(a=>[...a,{id:uid(),title:t,dur:d,rem:d,color:null,done:false,startedAt:null,finishedAt:null}]);
     setTitle('');setRangeFrom('');setRangeTo('');
   };
-  const skip=()=>{if(!active)return;patch(aid,{done:true,rem:0});if(!items.some(i=>!i.done&&i.id!==aid))setRunning(false)};
+  const skip=()=>{if(!active)return;cancelFinish();patch(aid,{done:true,rem:0,finishedAt:Date.now()});if(!items.some(i=>!i.done&&i.id!==aid))setRunning(false)};
 
   const doneN=items.filter(i=>i.done).length;
   const left=items.reduce((s,i)=>s+(i.done?0:i.rem),0);
@@ -392,52 +522,64 @@ function App(){
   const pending=items.filter(i=>!i.done), finished=items.filter(i=>i.done);
   const linking=modal&&modal.type==='link'&&items.find(i=>i.id===modal.id);
   const linkingNote=modal&&modal.type==='notelink'&&notes.find(n=>n.id===modal.id);
-  const uncheckAll=()=>{setRunning(false);setItems(a=>a.map(i=>i.done?{...i,done:false,rem:i.dur,startedAt:null,finishedAt:null}:i))};
+  const uncheckAll=()=>{cancelFinish();setRunning(false);setItems(a=>a.map(i=>i.done?{...i,done:false,rem:i.dur,startedAt:null,finishedAt:null}:i))};
+  const toggleDone=it=>{if(it.id===aid)cancelFinish();patch(it.id,it.done?{done:false,rem:it.dur,startedAt:null,finishedAt:null}:{done:true,rem:0,finishedAt:Date.now(),startedAt:it.startedAt||Date.now()})};
+  useEffect(()=>{if(!maxed)return;const prev=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=prev}},[maxed]);
   const addNote=e=>{e.preventDefault();const t=noteText.trim();if(!t)return;setNotes(a=>[...a,{id:uid(),text:t,url:''}]);setNoteText('')};
   const patchNote=(id,p)=>setNotes(a=>a.map(n=>n.id===id?{...n,...p}:n));
   const colDrop=done=>({onDragOver:e=>{if(dragId)e.preventDefault()},onDrop:e=>{e.preventDefault();const d=items.find(i=>i.id===dragId);if(d&&d.done!==done)apply(items.map(i=>i.id===dragId?{...i,done,rem:done?0:i.dur}:i));setDragId(null);setOverId(null)}});
 
+  const waiting=!!(active&&active.scheduled&&!active.startedAt&&Date.now()<active.startAt);
+
   const schedule=(()=>{
     const map={};const now=Date.now();
-    if(active){
-      const start=active.startedAt||now;
-      map[active.id]={start:fmtClock(start),end:fmtClock(now+active.rem*1000)};
+    items.forEach(i=>{if(i.scheduled&&i.startAt!=null)map[i.id]={start:fmtClock(i.startAt),end:fmtClock(i.endAt)}});
+    if(active&&!active.scheduled){
+      map[active.id]={start:fmtClock(active.startedAt||now),end:fmtClock(now+active.rem*1000)};
       let cursor=now+active.rem*1000;
-      pending.filter(i=>i.id!==aid).forEach(i=>{map[i.id]={start:fmtClock(cursor),end:fmtClock(cursor+i.dur*1000)};cursor+=i.dur*1000});
+      pending.filter(i=>i.id!==aid&&!i.scheduled).forEach(i=>{map[i.id]={start:fmtClock(cursor),end:fmtClock(cursor+i.dur*1000)};cursor+=i.dur*1000});
+    }else if(active&&active.scheduled){
+      let cursor=active.startedAt?(now+active.rem*1000):active.endAt;
+      pending.filter(i=>i.id!==aid&&!i.scheduled).forEach(i=>{map[i.id]={start:fmtClock(cursor),end:fmtClock(cursor+i.dur*1000)};cursor+=i.dur*1000});
     }
-    finished.forEach(i=>{if(i.startedAt&&i.finishedAt)map[i.id]={start:fmtClock(i.startedAt),end:fmtClock(i.finishedAt)}});
+    finished.forEach(i=>{if(!i.scheduled&&i.startedAt&&i.finishedAt)map[i.id]={start:fmtClock(i.startedAt),end:fmtClock(i.finishedAt)}});
     return map;
   })();
 
   const mk=list=>h('ul',null,list.map((it,ix)=>h(Item,{key:it.id,it,dnd,sched:schedule[it.id],first:ix===0,last:ix===list.length-1,
     onClone:()=>clone(it.id),onUp:()=>step(it.id,-1),onDown:()=>step(it.id,1),onLink:()=>setModal({type:'link',id:it.id}),active:it.id===aid,running:running&&it.id===aid,
     onPatch:p=>patch(it.id,p),onReset:()=>patch(it.id,{rem:it.dur,done:false,startedAt:null,finishedAt:null}),onEdit:()=>setModal({type:'edit',id:it.id}),
-    onDelete:()=>{if(it.id===aid)setRunning(false);setItems(a=>a.filter(x=>x.id!==it.id))}})));
+    onDelete:()=>{if(it.id===aid){cancelFinish();setRunning(false)}setItems(a=>a.filter(x=>x.id!==it.id))}})));
 
-  return h('div',{className:'wrap',style:{'--accent':accent}},
+  return h(React.Fragment,null,
+    h('div',{className:'wrap',style:{'--accent':accent}},
     h('div',{className:'top'},h('div',{className:'brand'},'FlowList'),
       h('div',{className:'tools',ref:popRef},
         h('button',{className:'icon',onClick:()=>setTheme(theme==='dark'?'light':'dark'),title:theme==='dark'?'Switch to light theme':'Switch to dark theme','aria-label':theme==='dark'?'Switch to light theme':'Switch to dark theme'},h(Ic,{n:theme==='dark'?'sun':'moon',s:20})),
         h('button',{className:'icon'+(soundOpen?' on':''),onClick:()=>{unlock();setSoundOpen(o=>!o)},title:'Sound settings','aria-label':'Sound settings','aria-expanded':soundOpen},h(Ic,{n:(muted||volume===0)?'mute':'vol',s:20})),
-        soundOpen&&h(SoundPanel,{muted,setMuted,volume,setVolume,sound,setSound,speechOn,setSpeechOn}))),
+        soundOpen&&h(SoundPanel,{muted,setMuted,volume,setVolume,sound,setSound,speechOn,setSpeechOn,repeatCount,setRepeatCount}))),
     h('div',{className:'board'},
       /* LEFT: timer */
       h('aside',{className:'col col-timer'},
         h('section',{className:'card hero','aria-live':'off'},
-          h('div',{className:'now'},active?[h('span',{className:'dot',key:'d'}),active.title]:(allDone?'All tasks complete \ud83c\udf89':'Add a task to get started')),
+          h('button',{className:'icon expbtn',onClick:()=>setMaxed(m=>!m),title:maxed?'Exit full screen':'Full screen','aria-label':maxed?'Exit full screen':'Full screen'},h(Ic,{n:maxed?'collapse':'expand',s:18})),
+          h('div',{className:'now'},finishing&&finishing===aid?'Finishing up\u2026':waiting?'Starts at '+fmtClock(active.startAt):active?[h('span',{className:'dot',key:'d'}),active.title]:(allDone?'All tasks complete \ud83c\udf89':'Add a task to get started')),
           timeEdit
             ? h('form',{className:'bigedit',onSubmit:saveTimeEdit},
                 h('input',{type:'number',min:0,max:999,value:em,autoFocus:true,onFocus:e=>e.target.select(),onChange:e=>setEm(e.target.value),'aria-label':'Minutes'}),
                 h('span',null,':'),
                 h('input',{type:'number',min:0,max:59,value:es,onFocus:e=>e.target.select(),onChange:e=>setEs(e.target.value),'aria-label':'Seconds'}))
-            : h('div',{className:'big'+(running?' run':'')+(active&&active.rem>=3600?' long':'')+(active?' click':''),
-                role:active?'button':undefined,tabIndex:active?0:undefined,title:active?'Click to set the time':undefined,
-                onClick:openTimeEdit,onKeyDown:e=>{if(active&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTimeEdit()}}},
-                active?fmt(active.rem):'00:00'),
+            : h('div',{className:'big'+(running?' run':'')+(waiting?' wait':'')+(active&&active.rem>=3600?' long':'')+(active&&!waiting?' click':''),
+                role:(active&&!waiting)?'button':undefined,tabIndex:(active&&!waiting)?0:undefined,title:(active&&!waiting)?'Click to set the time':undefined,
+                onClick:openTimeEdit,onKeyDown:e=>{if(active&&!waiting&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTimeEdit()}}},
+                waiting?fmt(Math.max(0,(active.startAt-Date.now())/1000)):(active?fmt(active.rem):'00:00')),
           h('div',{className:'bar'},h('i',{style:{width:pct+'%'}})),
           h('div',{className:'ctl'},timeEdit?[
             h('button',{key:'sv',className:'btn pri',onClick:saveTimeEdit},h(Ic,{n:'check',s:16}),'Set time'),
             h('button',{key:'cn',className:'btn',onClick:()=>setTimeEdit(false)},'Cancel')
+          ]:waiting?[
+            h('button',{key:'now',className:'btn pri',onClick:()=>{unlock();const id=active.id;setItems(p=>p.map(i=>i.id===id?{...i,startedAt:Date.now()}:i));setRunning(true)}},h(Ic,{n:'play',fill:true}),'Start now'),
+            h('button',{key:'sk',className:'btn',onClick:skip},h(Ic,{n:'skip',s:16,fill:true}),'Skip')
           ]:[
             h('button',{key:'pl',className:'btn pri',disabled:!active,onClick:toggle},h(Ic,{n:running?'pause':'play',fill:true}),running?'Pause':(active&&active.rem<active.dur?'Resume':'Start')),
             h('button',{key:'sk',className:'btn',disabled:!active,onClick:skip},h(Ic,{n:'skip',s:16,fill:true}),'Skip')
@@ -452,7 +594,7 @@ function App(){
             h('option',{value:''},'Sort\u2026'),h('option',{value:'short'},'Shortest first'),h('option',{value:'long'},'Longest first'),h('option',{value:'az'},'Name A\u2013Z'),h('option',{value:'za'},'Name Z\u2013A'))),
         h('div',{className:'tabs',role:'tablist','aria-label':'How to set the time'},
           h('button',{type:'button',className:addMode==='dur'?'on':'',role:'tab','aria-selected':addMode==='dur',onClick:()=>setAddMode('dur')},'Duration'),
-          h('button',{type:'button',className:addMode==='range'?'on':'',role:'tab','aria-selected':addMode==='range',onClick:()=>setAddMode('range')},'Time range')),
+          h('button',{type:'button',className:addMode==='range'?'on':'',role:'tab','aria-selected':addMode==='range',onClick:()=>{setAddMode('range');const d=new Date(Date.now()+60000);setRangeFrom(pad(d.getHours())+':'+pad(d.getMinutes()))}},'Time range')),
         h('form',{className:'card add',onSubmit:add},
           h('input',{className:'t',placeholder:'What needs doing?',value:title,maxLength:80,onChange:e=>setTitle(e.target.value),'aria-label':'Task name'}),
           addMode==='dur'
@@ -476,13 +618,19 @@ function App(){
           h('button',{disabled:!noteText.trim(),'aria-label':'Add note'},h(Ic,{n:'plus',s:16}))),
         notes.length?h('ul',{style:{listStyle:'none',margin:0,padding:0}},notes.map(n=>h(NoteRow,{key:n.id,note:n,onPatch:p=>patchNote(n.id,p),onDelete:()=>setNotes(a=>a.filter(x=>x.id!==n.id)),onLink:()=>setModal({type:'notelink',id:n.id})})))
         :h('div',{className:'empty'},'No notes yet \u2014 jot down anything worth remembering, with an optional link.'))),
-    h('div',{className:'hint'},'Click the timer to set a time \u00b7 Space to start or pause \u00b7 Drag tasks between columns \u00b7 Saved automatically in this browser'),
+    h('div',{className:'hint'},'Click the timer to set a time \u00b7 Scheduled tasks start on their own \u00b7 Drag tasks between columns \u00b7 Saved automatically in this browser'),
     modal&&modal.type==='clear'&&h(Modal,{onClose:()=>setModal(null)},h('h3',null,'Remove all tasks?'),
       h('p',null,'This deletes all '+items.length+' tasks and their timers. You can\u2019t undo this.'),
-      h('div',{className:'mb'},h('button',{className:'btn',onClick:()=>setModal(null),autoFocus:true},'Keep tasks'),h('button',{className:'btn danger',onClick:()=>{setRunning(false);setItems([]);setModal(null)}},'Remove all'))),
-    editing&&h(EditModal,{item:editing,onClose:()=>setModal(null),onSave:p=>{patch(editing.id,p);setModal(null)}}),
+      h('div',{className:'mb'},h('button',{className:'btn',onClick:()=>setModal(null),autoFocus:true},'Keep tasks'),h('button',{className:'btn danger',onClick:()=>{cancelFinish();setRunning(false);setItems([]);setModal(null)}},'Remove all'))),
+    editing&&h(EditModal,{item:editing,onClose:()=>setModal(null),onSave:p=>{patch(editing.id,p);if(p.scheduled)setRunning(false);setModal(null)}}),
     linking&&h(LinkModal,{item:linking,onClose:()=>setModal(null),onSave:u=>{patch(linking.id,{url:u});setModal(null)}}),
-    linkingNote&&h(LinkModal,{item:linkingNote,onClose:()=>setModal(null),onSave:u=>{patchNote(linkingNote.id,{url:u});setModal(null)}}));
+    linkingNote&&h(LinkModal,{item:linkingNote,onClose:()=>setModal(null),onSave:u=>{patchNote(linkingNote.id,{url:u});setModal(null)}})),
+    maxed&&ReactDOM.createPortal(h(FullscreenTimer,{
+      active,waiting,finishing:finishing===aid,running,timeEdit,em,es,setEm,setEs,pct,toggle,skip,openTimeEdit,saveTimeEdit,setTimeEdit,
+      onClose:()=>setMaxed(false),
+      startNow:()=>{unlock();const id=active.id;setItems(p=>p.map(i=>i.id===id?{...i,startedAt:Date.now()}:i));setRunning(true)},
+      items,schedule,aid,toggleDone
+    }),document.body));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>
