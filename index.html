@@ -60,7 +60,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .item.act{outline:2px solid var(--c);outline-offset:-1px}
 .item.done{opacity:.6}
 .row{display:flex;align-items:center;gap:10px}
-.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;flex:none;color:#fff}
+.chk{width:26px;height:26px;padding:0;line-height:0;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;flex:none;color:#fff}
 .done .chk{background:var(--c)}
 .tt{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .done .tt{text-decoration:line-through;color:var(--muted)}
@@ -113,6 +113,8 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .sn{flex:1;display:flex;flex-direction:column;font-size:14px;font-weight:600}
 .sn small{font-weight:400;color:var(--muted);font-size:12px}
 .snd svg{color:var(--muted)}
+.rtime{display:block;width:100%;background:var(--inset);border:1px solid transparent;border-radius:12px;padding:10px 12px;font:inherit;color:var(--text)}
+.rtime:focus{outline:none;border-color:var(--accent,#22c55e)}
 .lk{margin:6px 0 0 44px;font-size:12px;min-width:0}
 .lk a{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-weight:600;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 10px;border-radius:99px;background:var(--inset)}
 .lk a:hover{text-decoration:underline}
@@ -151,10 +153,11 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .hint{text-align:center;font-size:12px;color:var(--muted);margin-top:14px}
 .expbtn{position:absolute;top:14px;right:14px;z-index:2}
 .fsoverlay{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:28px 20px 56px}
+.fsoverlay .bigedit input,.fsoverlay .bigedit span{font-weight:400}
 .fsoverlay .expbtn{position:fixed;top:18px;right:18px}
 .fstitle{font-size:clamp(22px,4vw,40px);font-weight:700;text-align:center;letter-spacing:-.01em;margin:40px 0 6px;max-width:90%;overflow-wrap:break-word}
 .fsnow{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.fsbig{font-size:clamp(100px,22vw,300px);font-weight:700;letter-spacing:-.04em;line-height:1;margin:8px 0 22px;font-variant-numeric:tabular-nums;color:var(--text)}
+.fsbig{font-size:clamp(100px,22vw,300px);font-weight:400;letter-spacing:-.02em;line-height:1;margin:8px 0 22px;font-variant-numeric:tabular-nums;color:var(--text)}
 .fsbig.run{color:var(--accent)}
 .fsbig.wait{color:var(--muted)}
 .fsbar{height:10px;border-radius:99px;background:var(--inset);overflow:hidden;max-width:640px;width:92%;margin-bottom:26px}
@@ -163,7 +166,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .fslist{width:100%;max-width:680px;display:grid;gap:8px}
 .fsitem{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .fsitem.cur{outline:2px solid var(--accent);outline-offset:-1px}
-.fsitem .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--c,var(--line));display:grid;place-items:center;flex:none;color:#fff;cursor:pointer}
+.fsitem .chk{width:24px;height:24px;padding:0;line-height:0;border-radius:50%;border:2px solid var(--c,var(--line));display:grid;place-items:center;flex:none;color:#fff;cursor:pointer}
 .fsitem.done .chk{background:var(--c,var(--accent))}
 .fsititle{flex:1;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fsitem.done .fsititle{text-decoration:line-through;color:var(--muted)}
@@ -337,9 +340,22 @@ function Item({it,active,running,first,last,dnd,sched,onPatch,onDelete,onEdit,on
       COLORS.map(c=>h('button',{key:c,style:{'--c':c},className:c===it.color?'on':'','aria-label':'Color '+c,onClick:()=>{onPatch({color:c});setPal(false)}}))));
 }
 
+function ResetPanel({resetOn,toggleReset,resetTime,changeResetTime,resetAll}){
+  const [hh,mm]=(resetTime||'06:00').split(':').map(Number);
+  const t=nextOccurrence(hh,mm),today=new Date(t).toDateString()===new Date().toDateString();
+  return h('div',{className:'card pop',role:'dialog','aria-label':'Daily reset'},
+    h('div',{className:'vrow'},
+      h('div',null,h('strong',{style:{fontSize:'14px'}},'Reset tasks daily'),h('p',null,'Unchecks every task and restarts its timer at the same time each day.')),
+      h('button',{className:'sw2'+(resetOn?' on':''),role:'switch','aria-checked':resetOn,'aria-label':'Reset tasks daily',onClick:toggleReset})),
+    h('div',{className:'pl'},'Reset time'),
+    h('input',{type:'time',className:'rtime',value:resetTime,onChange:e=>{if(e.target.value)changeResetTime(e.target.value)},'aria-label':'Reset time'}),
+    resetOn&&h('p',{style:{margin:'10px 2px 0',fontSize:'12px',color:'var(--muted)'}},'Next reset: '+(today?'today':'tomorrow')+' at '+fmtClock(t)),
+    h('button',{className:'btn sm',style:{marginTop:'12px'},onClick:resetAll},h(Ic,{n:'reset',s:14}),'Reset all now'));
+}
+
 function FullscreenTimer({active,waiting,finishing,running,timeEdit,em,es,setEm,setEs,pct,toggle,skip,openTimeEdit,saveTimeEdit,setTimeEdit,onClose,startNow,items,schedule,aid,toggleDone}){
   useEffect(()=>{const k=e=>{if(e.key==='Escape')onClose()};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[]);
-  const list=items;
+  const list=items.filter(i=>!i.done);
   return h('div',{className:'fsoverlay',role:'dialog','aria-modal':true,'aria-label':'Full screen timer'},
     h('button',{className:'icon expbtn',onClick:onClose,title:'Exit full screen','aria-label':'Exit full screen'},h(Ic,{n:'collapse',s:20})),
     h('div',{className:'fsnow'},finishing?'Finishing up\u2026':waiting?'Starts at '+fmtClock(active.startAt):active?[h('span',{className:'dot',key:'d'})]:null,!active&&!finishing&&!waiting?'No active task':null),
@@ -378,6 +394,11 @@ function App(){
   const [speechOn,setSpeechOn]=useState(init&&typeof init.speechOn==='boolean'?init.speechOn:true);
   const [repeatCount,setRepeatCount]=useState(init&&typeof init.repeatCount==='number'?init.repeatCount:1);
   const [maxed,setMaxed]=useState(false);
+  const [resetOn,setResetOn]=useState(init&&typeof init.resetOn==='boolean'?init.resetOn:false);
+  const [resetTime,setResetTime]=useState(init&&init.resetTime?init.resetTime:'06:00');
+  const [lastReset,setLastReset]=useState(init&&typeof init.lastReset==='number'?init.lastReset:Date.now());
+  const [resetOpen,setResetOpen]=useState(false);
+  const resetCheckRef=useRef(null);
   const [finishing,setFinishing]=useState(null);
   const finishingRef=useRef(null),finishTimeoutRef=useRef(null);
   const mutedRef=useRef(muted),volumeRef=useRef(volume),soundRef=useRef(sound),repeatRef=useRef(repeatCount);
@@ -405,8 +426,8 @@ function App(){
   const aid=active&&active.id, expired=!!active&&active.rem<=0;
   const accent=(active&&active.color)?active.color:GREEN;
 
-  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({items,muted,volume,sound,notes,speechOn,repeatCount}))}catch(e){}},[items,muted,volume,sound,notes,speechOn,repeatCount]);
-  useEffect(()=>{if(!soundOpen)return;const d=e=>{if(popRef.current&&!popRef.current.contains(e.target))setSoundOpen(false)},k=e=>{if(e.key==='Escape')setSoundOpen(false)};document.addEventListener('mousedown',d);document.addEventListener('keydown',k);return()=>{document.removeEventListener('mousedown',d);document.removeEventListener('keydown',k)}},[soundOpen]);
+  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({items,muted,volume,sound,notes,speechOn,repeatCount,resetOn,resetTime,lastReset}))}catch(e){}},[items,muted,volume,sound,notes,speechOn,repeatCount,resetOn,resetTime,lastReset]);
+  useEffect(()=>{if(!soundOpen&&!resetOpen)return;const d=e=>{if(popRef.current&&!popRef.current.contains(e.target)){setSoundOpen(false);setResetOpen(false)}},k=e=>{if(e.key==='Escape'){setSoundOpen(false);setResetOpen(false)}};document.addEventListener('mousedown',d);document.addEventListener('keydown',k);return()=>{document.removeEventListener('mousedown',d);document.removeEventListener('keydown',k)}},[soundOpen,resetOpen]);
 
   useEffect(()=>{
     if(!running||!aid)return;let last=Date.now();
@@ -524,12 +545,34 @@ function App(){
   const linkingNote=modal&&modal.type==='notelink'&&notes.find(n=>n.id===modal.id);
   const uncheckAll=()=>{cancelFinish();setRunning(false);setItems(a=>a.map(i=>i.done?{...i,done:false,rem:i.dur,startedAt:null,finishedAt:null}:i))};
   const toggleDone=it=>{if(it.id===aid)cancelFinish();patch(it.id,it.done?{done:false,rem:it.dur,startedAt:null,finishedAt:null}:{done:true,rem:0,finishedAt:Date.now(),startedAt:it.startedAt||Date.now()})};
+
+  const resetAll=()=>{
+    cancelFinish();setRunning(false);
+    setItems(a=>a.map(i=>{
+      const b={...i,done:false,rem:i.dur,startedAt:null,finishedAt:null};
+      if(i.scheduled&&i.startAt!=null){const d=new Date(i.startAt),st=nextOccurrence(d.getHours(),d.getMinutes());b.startAt=st;b.endAt=st+i.dur*1000}
+      return b;
+    }));
+  };
+  const latestReset=t=>{const [hh,mm]=t.split(':').map(Number),d=new Date();d.setHours(hh,mm,0,0);if(d.getTime()>Date.now())d.setDate(d.getDate()-1);return d.getTime()};
+  resetCheckRef.current=()=>{if(!resetOn)return;if(latestReset(resetTime)>lastReset){resetAll();setLastReset(Date.now())}};
+  useEffect(()=>{
+    const run=()=>resetCheckRef.current&&resetCheckRef.current();
+    run();
+    const t=setInterval(run,15000),v=()=>{if(!document.hidden)run()};
+    document.addEventListener('visibilitychange',v);
+    return()=>{clearInterval(t);document.removeEventListener('visibilitychange',v)};
+  },[]);
+  const toggleReset=()=>{setResetOn(o=>!o);setLastReset(Date.now())};
+  const changeResetTime=v=>{setResetTime(v);setLastReset(Date.now())};
+
   useEffect(()=>{if(!maxed)return;const prev=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=prev}},[maxed]);
   const addNote=e=>{e.preventDefault();const t=noteText.trim();if(!t)return;setNotes(a=>[...a,{id:uid(),text:t,url:''}]);setNoteText('')};
   const patchNote=(id,p)=>setNotes(a=>a.map(n=>n.id===id?{...n,...p}:n));
   const colDrop=done=>({onDragOver:e=>{if(dragId)e.preventDefault()},onDrop:e=>{e.preventDefault();const d=items.find(i=>i.id===dragId);if(d&&d.done!==done)apply(items.map(i=>i.id===dragId?{...i,done,rem:done?0:i.dur}:i));setDragId(null);setOverId(null)}});
 
   const waiting=!!(active&&active.scheduled&&!active.startedAt&&Date.now()<active.startAt);
+
 
   const schedule=(()=>{
     const map={};const now=Date.now();
@@ -557,7 +600,9 @@ function App(){
       h('div',{className:'tools',ref:popRef},
         h('button',{className:'icon',onClick:()=>setTheme(theme==='dark'?'light':'dark'),title:theme==='dark'?'Switch to light theme':'Switch to dark theme','aria-label':theme==='dark'?'Switch to light theme':'Switch to dark theme'},h(Ic,{n:theme==='dark'?'sun':'moon',s:20})),
         h('button',{className:'icon'+(soundOpen?' on':''),onClick:()=>{unlock();setSoundOpen(o=>!o)},title:'Sound settings','aria-label':'Sound settings','aria-expanded':soundOpen},h(Ic,{n:(muted||volume===0)?'mute':'vol',s:20})),
-        soundOpen&&h(SoundPanel,{muted,setMuted,volume,setVolume,sound,setSound,speechOn,setSpeechOn,repeatCount,setRepeatCount}))),
+        h('button',{className:'icon'+(resetOpen?' on':''),style:resetOn?{color:'var(--accent)'}:null,onClick:()=>setResetOpen(o=>!o),title:'Daily reset','aria-label':'Daily reset','aria-expanded':resetOpen},h(Ic,{n:'reset',s:20})),
+        soundOpen&&h(SoundPanel,{muted,setMuted,volume,setVolume,sound,setSound,speechOn,setSpeechOn,repeatCount,setRepeatCount}),
+        resetOpen&&h(ResetPanel,{resetOn,toggleReset,resetTime,changeResetTime,resetAll}))),
     h('div',{className:'board'},
       /* LEFT: timer */
       h('aside',{className:'col col-timer'},
