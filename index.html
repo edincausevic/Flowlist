@@ -113,6 +113,14 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .sn{flex:1;display:flex;flex-direction:column;font-size:14px;font-weight:600}
 .sn small{font-weight:400;color:var(--muted);font-size:12px}
 .snd svg{color:var(--muted)}
+.item.run{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));outline:2px solid var(--accent);outline-offset:-1px}
+.item.run .time{color:var(--accent)}
+.badge.on{background:var(--accent);color:#fff}
+.pd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:6px;vertical-align:middle;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,255,255,.35);opacity:.8}}
+.icon.cog.on{background:var(--inset);color:var(--text)}
+.hact{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hact .btn.dg{color:#ef4444}
 .rtime{display:block;width:100%;background:var(--inset);border:1px solid transparent;border-radius:12px;padding:10px 12px;font:inherit;color:var(--text)}
 .rtime:focus{outline:none;border-color:var(--accent,#22c55e)}
 .lk{margin:6px 0 0 44px;font-size:12px;min-width:0}
@@ -184,7 +192,7 @@ const KEY='flowlist.v1';
 const GREEN='#22c55e';
 const NEUTRAL='#94a3b8';
 const COLORS=['#6366f1','#22c55e','#f59e0b','#ef4444','#06b6d4','#ec4899','#a855f7','#f97316','#0ea5e9'];
-const P={play:'M6 4l14 8-14 8z',pause:'M7 4h3v16H7zM14 4h3v16h-3z',skip:'M5 4l10 8-10 8zM18 4v16',pencil:'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',reset:'M3 12a9 9 0 109-9 9 9 0 00-6.7 3L3 8M3 3v5h5',check:'M5 12l5 5 10-10',vol:'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a9 9 0 010 14',mute:'M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',plus:'M12 5v14M5 12h14',clock:'M12 22a10 10 0 100-20 10 10 0 000 20zM12 7v5l3.5 2',link:'M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1',ext:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5',copy:'M9 9h11v11H9zM5 15V5a1 1 0 011-1h10',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',moon:'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',palette:'M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.8 0-1-.8-1.4-.8-2.2 0-.9.7-1.5 1.6-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5z',repeat:'M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3',expand:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',collapse:'M9 3H3v6M15 21h6v-6M3 3l7 7M21 21l-7-7'};
+const P={play:'M6 4l14 8-14 8z',pause:'M7 4h3v16H7zM14 4h3v16h-3z',skip:'M5 4l10 8-10 8zM18 4v16',pencil:'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',reset:'M3 12a9 9 0 109-9 9 9 0 00-6.7 3L3 8M3 3v5h5',check:'M5 12l5 5 10-10',vol:'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a9 9 0 010 14',mute:'M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',plus:'M12 5v14M5 12h14',clock:'M12 22a10 10 0 100-20 10 10 0 000 20zM12 7v5l3.5 2',link:'M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1',ext:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5',copy:'M9 9h11v11H9zM5 15V5a1 1 0 011-1h10',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',moon:'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',palette:'M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.8 0-1-.8-1.4-.8-2.2 0-.9.7-1.5 1.6-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5z',cog:'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z',repeat:'M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3',expand:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',collapse:'M9 3H3v6M15 21h6v-6M3 3l7 7M21 21l-7-7'};
 const Ic=({n,s=18,fill})=>h('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:fill?'currentColor':'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:P[n]}));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>{s=Math.ceil(s);const hh=Math.floor(s/3600),m=Math.floor(s%3600/60);return (hh?hh+':':'')+pad(m)+':'+pad(s%60)};
@@ -310,9 +318,9 @@ function NoteRow({note,onPatch,onDelete,onLink}){
 }
 
 function Item({it,active,running,first,last,dnd,sched,onPatch,onDelete,onEdit,onReset,onClone,onUp,onDown,onLink}){
-  const [ren,setRen]=useState(false),[pal,setPal]=useState(false),[v,setV]=useState(it.title);
+  const [ren,setRen]=useState(false),[pal,setPal]=useState(false),[menu,setMenu]=useState(false),[v,setV]=useState(it.title);
   const commit=()=>{setRen(false);const t=v.trim();if(t&&t!==it.title)onPatch({title:t});else setV(it.title)};
-  const cls='item'+(active?' act':'')+(it.done?' done':'')+(dnd.dragId===it.id?' dragging':'')+(dnd.overId===it.id&&dnd.dragId&&dnd.dragId!==it.id?' over':'');
+  const cls='item'+(active?' act':'')+(active&&running?' run':'')+(it.done?' done':'')+(dnd.dragId===it.id?' dragging':'')+(dnd.overId===it.id&&dnd.dragId&&dnd.dragId!==it.id?' over':'');
   return h('li',{className:cls,style:{'--c':it.color||'var(--line)'},draggable:!ren,
       onDragStart:e=>{e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',it.id)}catch(x){}dnd.start(it.id)},
       onDragOver:e=>{if(dnd.dragId){e.preventDefault();dnd.over(it.id)}},
@@ -321,11 +329,12 @@ function Item({it,active,running,first,last,dnd,sched,onPatch,onDelete,onEdit,on
       h('span',{className:'grip',title:'Drag to reorder','aria-hidden':true},h(Ic,{n:'grip',s:18})),
       h('button',{className:'chk',onClick:()=>onPatch(it.done?{done:false,rem:it.dur,startedAt:null,finishedAt:null}:{done:true,rem:0,finishedAt:Date.now(),startedAt:it.startedAt||Date.now()}),'aria-label':it.done?'Mark as not done':'Mark as done'},it.done&&h(Ic,{n:'check',s:14})),
       h('div',{className:'tt'},ren?h('input',{value:v,autoFocus:true,maxLength:80,onChange:e=>setV(e.target.value),onBlur:commit,onKeyDown:e=>{if(e.key==='Enter')commit();if(e.key==='Escape'){setV(it.title);setRen(false)}}}):it.title,
-        active&&!ren&&h('span',{className:'badge'},running?'Running':'Up next'),it.done&&!ren&&h('span',{className:'badge'},'Done')),
-      h('div',{className:'time'},it.done?fmt(it.dur):fmt(it.rem))),
+        active&&!ren&&h('span',{className:'badge'+(running?' on':'')},running&&h('i',{className:'pd'}),running?'Active':'Next'),it.done&&!ren&&h('span',{className:'badge'},'Done')),
+      h('div',{className:'time'},it.done?fmt(it.dur):fmt(it.rem)),
+      h('button',{className:'icon cog'+(menu?' on':''),title:menu?'Hide options':'Options',onClick:()=>setMenu(m=>!m),'aria-expanded':menu,'aria-label':menu?'Hide task options':'Show task options'},h(Ic,{n:'cog',s:17}))),
     it.url&&h('div',{className:'lk'},h('a',{href:it.url,target:'_blank',rel:'noopener noreferrer',title:it.url},h(Ic,{n:'ext',s:13}),host(it.url))),
     sched&&h('div',{className:'sched',title:it.done?'When this task actually ran':'Projected \u2014 shifts if earlier tasks run long or short'},h(Ic,{n:'clock',s:13}),sched.start+' \u2013 '+sched.end),
-    h('div',{className:'acts'},
+    menu&&h('div',{className:'acts'},
       h('button',{className:'icon',title:'Move up',disabled:first,style:first?{opacity:.3}:null,onClick:onUp,'aria-label':'Move up'},h(Ic,{n:'up'})),
       h('button',{className:'icon',title:'Move down',disabled:last,style:last?{opacity:.3}:null,onClick:onDown,'aria-label':'Move down'},h(Ic,{n:'down'})),
       h('button',{className:'icon',title:'Duplicate',onClick:onClone,'aria-label':'Clone task'},h(Ic,{n:'copy'})),
@@ -335,7 +344,7 @@ function Item({it,active,running,first,last,dnd,sched,onPatch,onDelete,onEdit,on
       h('button',{className:'icon',title:'Edit duration',onClick:onEdit,'aria-label':'Edit'},h(Ic,{n:'sliders'})),
       h('button',{className:'icon',title:'Restart timer',onClick:onReset,'aria-label':'Restart timer'},h(Ic,{n:'reset'})),
       h('button',{className:'icon del',title:'Delete',onClick:onDelete,'aria-label':'Delete'},h(Ic,{n:'trash'}))),
-    pal&&h('div',{className:'sw'},
+    menu&&pal&&h('div',{className:'sw'},
       h('button',{className:'none',title:'No color (default)','aria-label':'No color',onClick:()=>{onPatch({color:null});setPal(false)}}),
       COLORS.map(c=>h('button',{key:c,style:{'--c':c},className:c===it.color?'on':'','aria-label':'Color '+c,onClick:()=>{onPatch({color:c});setPal(false)}}))));
 }
@@ -399,6 +408,7 @@ function App(){
   const [lastReset,setLastReset]=useState(init&&typeof init.lastReset==='number'?init.lastReset:Date.now());
   const [resetOpen,setResetOpen]=useState(false);
   const resetCheckRef=useRef(null);
+  const [addOpen,setAddOpen]=useState(init&&typeof init.addOpen==='boolean'?init.addOpen:true);
   const [finishing,setFinishing]=useState(null);
   const finishingRef=useRef(null),finishTimeoutRef=useRef(null);
   const mutedRef=useRef(muted),volumeRef=useRef(volume),soundRef=useRef(sound),repeatRef=useRef(repeatCount);
@@ -426,7 +436,7 @@ function App(){
   const aid=active&&active.id, expired=!!active&&active.rem<=0;
   const accent=(active&&active.color)?active.color:GREEN;
 
-  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({items,muted,volume,sound,notes,speechOn,repeatCount,resetOn,resetTime,lastReset}))}catch(e){}},[items,muted,volume,sound,notes,speechOn,repeatCount,resetOn,resetTime,lastReset]);
+  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({items,muted,volume,sound,notes,speechOn,repeatCount,resetOn,resetTime,lastReset,addOpen}))}catch(e){}},[items,muted,volume,sound,notes,speechOn,repeatCount,resetOn,resetTime,lastReset,addOpen]);
   useEffect(()=>{if(!soundOpen&&!resetOpen)return;const d=e=>{if(popRef.current&&!popRef.current.contains(e.target)){setSoundOpen(false);setResetOpen(false)}},k=e=>{if(e.key==='Escape'){setSoundOpen(false);setResetOpen(false)}};document.addEventListener('mousedown',d);document.addEventListener('keydown',k);return()=>{document.removeEventListener('mousedown',d);document.removeEventListener('keydown',k)}},[soundOpen,resetOpen]);
 
   useEffect(()=>{
@@ -541,6 +551,9 @@ function App(){
   const editing=modal&&modal.type==='edit'&&items.find(i=>i.id===modal.id);
 
   const pending=items.filter(i=>!i.done), finished=items.filter(i=>i.done);
+  const delTarget=modal&&modal.type==='del'&&items.find(i=>i.id===modal.id);
+  const removeTask=id=>{if(id===aid){cancelFinish();setRunning(false)}setItems(a=>a.filter(x=>x.id!==id))};
+  const resetActive=()=>{if(!active)return;cancelFinish();setRunning(false);patch(aid,{rem:active.dur,done:false,startedAt:null,finishedAt:null})};
   const linking=modal&&modal.type==='link'&&items.find(i=>i.id===modal.id);
   const linkingNote=modal&&modal.type==='notelink'&&notes.find(n=>n.id===modal.id);
   const uncheckAll=()=>{cancelFinish();setRunning(false);setItems(a=>a.map(i=>i.done?{...i,done:false,rem:i.dur,startedAt:null,finishedAt:null}:i))};
@@ -591,8 +604,8 @@ function App(){
 
   const mk=list=>h('ul',null,list.map((it,ix)=>h(Item,{key:it.id,it,dnd,sched:schedule[it.id],first:ix===0,last:ix===list.length-1,
     onClone:()=>clone(it.id),onUp:()=>step(it.id,-1),onDown:()=>step(it.id,1),onLink:()=>setModal({type:'link',id:it.id}),active:it.id===aid,running:running&&it.id===aid,
-    onPatch:p=>patch(it.id,p),onReset:()=>patch(it.id,{rem:it.dur,done:false,startedAt:null,finishedAt:null}),onEdit:()=>setModal({type:'edit',id:it.id}),
-    onDelete:()=>{if(it.id===aid){cancelFinish();setRunning(false)}setItems(a=>a.filter(x=>x.id!==it.id))}})));
+    onPatch:p=>patch(it.id,p),onReset:()=>{if(it.id===aid){cancelFinish();setRunning(false)}patch(it.id,{rem:it.dur,done:false,startedAt:null,finishedAt:null})},onEdit:()=>setModal({type:'edit',id:it.id}),
+    onDelete:()=>setModal({type:'del',id:it.id})})));
 
   return h(React.Fragment,null,
     h('div',{className:'wrap',style:{'--accent':accent}},
@@ -628,15 +641,21 @@ function App(){
           ]:[
             h('button',{key:'pl',className:'btn pri',disabled:!active,onClick:toggle},h(Ic,{n:running?'pause':'play',fill:true}),running?'Pause':(active&&active.rem<active.dur?'Resume':'Start')),
             h('button',{key:'sk',className:'btn',disabled:!active,onClick:skip},h(Ic,{n:'skip',s:16,fill:true}),'Skip')
-          ])),
+          ]),
+          active&&h('div',{className:'hact'},
+            h('button',{className:'btn sm',onClick:skip,title:'Mark this task as done'},h(Ic,{n:'check',s:14}),'Done'),
+            h('button',{className:'btn sm',onClick:resetActive,title:'Restart this task\u2019s timer'},h(Ic,{n:'reset',s:14}),'Reset'),
+            h('button',{className:'btn sm',onClick:()=>setModal({type:'edit',id:aid}),title:'Edit this task'},h(Ic,{n:'sliders',s:14}),'Edit'),
+            h('button',{className:'btn sm dg',onClick:()=>setModal({type:'del',id:aid}),title:'Delete this task'},h(Ic,{n:'trash',s:14}),'Delete'))),
         items.length>0&&h('div',{className:'card stats'},
           h('div',{className:'meta'},h('span',null,doneN+' of '+items.length+' done'),h('span',null,left>0?fmt(left)+' left':'Nothing left')),
           h('div',{className:'total'},h('i',{style:{width:(doneN/items.length*100)+'%'}})))),
       /* MIDDLE: todo */
       h('section',Object.assign({className:'col col-todo','aria-label':'To-do tasks'},colDrop(false)),
-        h('div',{className:'colh'},h('h2',null,'To do',h('span',{className:'cnt'},pending.length)),
+        h('div',{className:'colh'},h('div',{className:'mr'},h('h2',null,'To do',h('span',{className:'cnt'},pending.length)),h('button',{className:'btn sm',onClick:()=>setAddOpen(o=>!o),'aria-expanded':addOpen,title:addOpen?'Hide the add form':'Show the add form'},h(Ic,{n:addOpen?'up':'plus',s:14}),addOpen?'Hide form':'Add task')),
           items.length>1&&h('select',{className:'sel','aria-label':'Sort tasks',value:'',onChange:e=>sortBy(e.target.value)},
             h('option',{value:''},'Sort\u2026'),h('option',{value:'short'},'Shortest first'),h('option',{value:'long'},'Longest first'),h('option',{value:'az'},'Name A\u2013Z'),h('option',{value:'za'},'Name Z\u2013A'))),
+        addOpen&&h(React.Fragment,null,
         h('div',{className:'tabs',role:'tablist','aria-label':'How to set the time'},
           h('button',{type:'button',className:addMode==='dur'?'on':'',role:'tab','aria-selected':addMode==='dur',onClick:()=>setAddMode('dur')},'Duration'),
           h('button',{type:'button',className:addMode==='range'?'on':'',role:'tab','aria-selected':addMode==='range',onClick:()=>{setAddMode('range');const d=new Date(Date.now()+60000);setRangeFrom(pad(d.getHours())+':'+pad(d.getMinutes()))}},'Time range')),
@@ -647,7 +666,7 @@ function App(){
             : h('div',{className:'rng'},
                 h('label',null,'From',h('input',{type:'time',value:rangeFrom,onChange:e=>setRangeFrom(e.target.value),required:true})),
                 h('label',null,'To',h('input',{type:'time',value:rangeTo,onChange:e=>setRangeTo(e.target.value),required:true}))),
-          h('button',{className:'btn pri',style:{padding:'11px 18px'},disabled:!title.trim()||(addMode==='range'&&(!rangeFrom||!rangeTo))},h(Ic,{n:'plus',s:16}),'Add')),
+          h('button',{className:'btn pri',style:{padding:'11px 18px'},disabled:!title.trim()||(addMode==='range'&&(!rangeFrom||!rangeTo))},h(Ic,{n:'plus',s:16}),'Add'))),
         pending.length?mk(pending):h('div',{className:'empty'},items.length===0?'No tasks yet. Add your first one and press Start \u2014 each task runs in order and beeps when its time is up.':'Nothing left to do \ud83c\udf89 Use \u201cUncheck all\u201d to run the list again.'),
         items.length>0&&h('div',{className:'foot'},h('button',{className:'btn danger',onClick:()=>setModal({type:'clear'})},h(Ic,{n:'trash',s:16}),'Remove all tasks'))),
       /* RIGHT: done */
@@ -664,6 +683,9 @@ function App(){
         notes.length?h('ul',{style:{listStyle:'none',margin:0,padding:0}},notes.map(n=>h(NoteRow,{key:n.id,note:n,onPatch:p=>patchNote(n.id,p),onDelete:()=>setNotes(a=>a.filter(x=>x.id!==n.id)),onLink:()=>setModal({type:'notelink',id:n.id})})))
         :h('div',{className:'empty'},'No notes yet \u2014 jot down anything worth remembering, with an optional link.'))),
     h('div',{className:'hint'},'Click the timer to set a time \u00b7 Scheduled tasks start on their own \u00b7 Drag tasks between columns \u00b7 Saved automatically in this browser'),
+    delTarget&&h(Modal,{onClose:()=>setModal(null)},h('h3',null,'Remove this task?'),
+      h('p',null,'\u201c'+delTarget.title+'\u201d will be deleted. You can\u2019t undo this.'),
+      h('div',{className:'mb'},h('button',{className:'btn',onClick:()=>setModal(null),autoFocus:true},'Keep task'),h('button',{className:'btn danger',onClick:()=>{removeTask(delTarget.id);setModal(null)}},'Remove'))),
     modal&&modal.type==='clear'&&h(Modal,{onClose:()=>setModal(null)},h('h3',null,'Remove all tasks?'),
       h('p',null,'This deletes all '+items.length+' tasks and their timers. You can\u2019t undo this.'),
       h('div',{className:'mb'},h('button',{className:'btn',onClick:()=>setModal(null),autoFocus:true},'Keep tasks'),h('button',{className:'btn danger',onClick:()=>{cancelFinish();setRunning(false);setItems([]);setModal(null)}},'Remove all'))),
