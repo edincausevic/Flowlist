@@ -20,7 +20,11 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--accent,#6366f1);outline-offset:2px}
 .wrap{max-width:none;margin:0;padding:24px clamp(16px,2.5vw,40px) 64px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:16px}
+.top .tools{justify-self:end}
+.tdate{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25;min-width:0}
+.tdate strong{font-size:15px;font-weight:700}
+.tdate span{font-size:12px;color:var(--muted);white-space:nowrap}
 .brand{font-weight:700;font-size:20px;letter-spacing:-.02em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
 .hero{container-type:inline-size;padding:28px 20px 22px;text-align:center;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),var(--card);transition:background .4s}
@@ -610,6 +614,7 @@ function App(){
   return h(React.Fragment,null,
     h('div',{className:'wrap',style:{'--accent':accent}},
     h('div',{className:'top'},h('div',{className:'brand'},'FlowList'),
+      h('div',{className:'tdate'},h('strong',null,new Date().toLocaleDateString([],{weekday:'long'})),h('span',null,new Date().toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'}))),
       h('div',{className:'tools',ref:popRef},
         h('button',{className:'icon',onClick:()=>setTheme(theme==='dark'?'light':'dark'),title:theme==='dark'?'Switch to light theme':'Switch to dark theme','aria-label':theme==='dark'?'Switch to light theme':'Switch to dark theme'},h(Ic,{n:theme==='dark'?'sun':'moon',s:20})),
         h('button',{className:'icon'+(soundOpen?' on':''),onClick:()=>{unlock();setSoundOpen(o=>!o)},title:'Sound settings','aria-label':'Sound settings','aria-expanded':soundOpen},h(Ic,{n:(muted||volume===0)?'mute':'vol',s:20})),
